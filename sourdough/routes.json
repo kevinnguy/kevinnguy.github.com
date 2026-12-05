@@ -15,11 +15,16 @@
     }
   ],
   "files": {
-    "style.css": "style-sjLW250F.css",
-    "app.js": "app-N5lF0iP3.js",
-    "canvas-capture-BBsBr3--.js": "canvas-capture-BBsBr3--.js",
+    "assets/fonts/BricolageGrotesque-Medium.ttf": "assets/fonts/BricolageGrotesque-Medium-dfipR5ii.ttf",
+    "assets/fonts/BricolageGrotesque-Bold.ttf": "assets/fonts/BricolageGrotesque-Bold-7vggoWwT.ttf",
+    "assets/fonts/Figtree-Regular.ttf": "assets/fonts/Figtree-Regular-0Fc26M7T.ttf",
+    "assets/fonts/Figtree-Medium.ttf": "assets/fonts/Figtree-Medium-WzRWnE8u.ttf",
+    "assets/fonts/Figtree-SemiBold.ttf": "assets/fonts/Figtree-SemiBold-9eklJx81.ttf",
+    "style.css": "style-L0B3EBdM.css",
+    "app.js": "app-jeunvJOu.js",
+    "canvas-capture-Dm294Yzm.js": "canvas-capture-Dm294Yzm.js",
     "fragment-x89s19_G.js": "fragment-x89s19_G.js",
-    "input-glue-B7i6UeY4.js": "input-glue-B7i6UeY4.js",
+    "input-glue-CTUds2Zf.js": "input-glue-CTUds2Zf.js",
     "storage-environment-D8uB4o8v.js": "storage-environment-D8uB4o8v.js",
     "symbol-roles-t-avUqIW.js": "symbol-roles-t-avUqIW.js"
   }
