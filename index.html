@@ -1,1 +1,81 @@
-hello
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Kevin Nguyen — software engineer. Resume and projects I'm working on GitHub.">
+  <title>Kevin Nguyen</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="#resume">Resume</a>
+      <a href="#projects">Projects</a>
+    </nav>
+    <h1>Kevin Nguyen</h1>
+    <p class="tagline">Software engineer based in Japan. Building things, mostly in public.</p>
+  </header>
+
+  <main>
+    <section id="resume">
+      <h2>Resume</h2>
+
+      <h3>Experience</h3>
+      <div class="experience">
+        <article class="job">
+          <h4>Software Engineer</h4>
+          <p class="org">Example Corp · Tokyo, Japan</p>
+          <p class="dates">Mar 2022 – Present</p>
+          <ul>
+            <li>Build and maintain customer-facing web products with TypeScript, React, and Node.js.</li>
+            <li>Improve frontend performance and accessibility across web and mobile web.</li>
+            <li>Mentor engineers and lead code reviews on a cross-functional product team.</li>
+          </ul>
+        </article>
+        <article class="job">
+          <h4>Software Engineer</h4>
+          <p class="org">Another Co · Remote</p>
+          <p class="dates">Jan 2020 – Feb 2022</p>
+          <ul>
+            <li>Shipped a design system used by 5 product teams.</li>
+            <li>Reduced bundle size by 35% through code splitting and dependency audits.</li>
+          </ul>
+        </article>
+      </div>
+
+      <h3>Education</h3>
+      <div class="education">
+        <article class="school">
+          <h4>Bachelor of Science in Computer Science</h4>
+          <p class="org">Example University</p>
+          <p class="dates">2016 – 2020</p>
+        </article>
+      </div>
+
+      <h3>Skills</h3>
+      <ul class="skills">
+        <li>TypeScript · JavaScript · React · Node.js</li>
+        <li>Python · Go · Rust</li>
+        <li>HTML · CSS · Git · Linux · SQL</li>
+      </ul>
+    </section>
+
+    <section id="projects">
+      <h2>Projects</h2>
+      <p class="section-intro">Things I'm working on, pulled straight from GitHub.</p>
+      <div class="repo-list" id="repo-list">
+        <p class="loading">Loading projects…</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p><a href="https://github.com/kevinnguy">github.com/kevinnguy</a> · <a href="mailto:hello@kevinnguy.com">hello@kevinnguy.com</a></p>
+    <p class="built">Built with HTML, CSS, and vanilla JS. Hosted on GitHub Pages.</p>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
