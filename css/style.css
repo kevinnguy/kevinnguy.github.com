@@ -167,7 +167,27 @@ h4 {
 .loading,
 .error {
   color: #9ca3af;
-  font-size: 0.95rem;
+}
+
+.featured {
+  margin-bottom: 24px;
+}
+
+.featured-link {
+  display: inline-block;
+  border: 1px solid #27272a;
+  border-radius: 8px;
+  padding: 16px 20px;
+  background: #17181c;
+  font-weight: 600;
+  color: #e8e8e8;
+  text-decoration: none;
+}
+
+.featured-link:hover {
+  background: #1f2026;
+  border-color: #60a5fa;
+  color: #60a5fa;
 }
 
 footer {

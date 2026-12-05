@@ -1,0 +1,9 @@
+{
+  "name": "Sourdough",
+  "short_name": "Sourdough",
+  "id": "/sourdough/io.teamflag.sourdough",
+  "start_url": "/sourdough/",
+  "display": "standalone",
+  "scope": "/sourdough/",
+  "lang": "en"
+}
