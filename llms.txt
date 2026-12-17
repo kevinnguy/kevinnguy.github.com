@@ -1,0 +1,30 @@
+# Kevin Nguy
+
+> Senior Engineering Manager at Gemini Trust Company in San Francisco, leading Trading, Platform, & Prediction Markets. Engineering leader with a track record of building teams, platform architecture adopted org-wide, and shipping mobile products at scale.
+
+Kevin Nguy is a software engineering leader based in San Francisco, CA. Across Gemini, Venmo (PayPal), EasyPost, Scoot, and Doorman, he has grown engineering teams from zero, built hiring and onboarding programs, and led platform work used by 100+ engineers. His background is in React Native and cross-platform mobile architecture, and he co-founded a startup that launched on the App Store. B.S. Computer Science, University of California, Davis (2012).
+
+## Experience
+
+- **Senior Engineering Manager, Trading, Platform, & Prediction Markets — Gemini Trust Company** (February 2022–present): Leads engineering across trading, platform, and prediction markets.
+- **Staff Software Engineer, R&D Mobile — Venmo (PayPal)** (July 2020–February 2022): Led the React Native module architecture enabling React Native adoption across Venmo's native iOS and Android codebases; architected and delivered Venmo's first React Native application; designed shared SDKs and component libraries used by 100+ engineers across Venmo and PayPal.
+- **Software Engineering Manager, Mobile — EasyPost** (July 2019–April 2020): Managed and grew the React Native mobile team from 0 to 10 engineers, designing the end-to-end interview and onboarding program; led development of the last-mile logistics app and shipping API integrations supporting millions of package deliveries.
+- **Software Engineering Manager — Scoot** (January 2019–July 2019): Managed a cross-functional team of junior developers; developed the end-to-end interview process and a three-month onboarding process for the junior full-stack developer role.
+- **Senior Software Engineer, React Native — Scoot** (September 2018–January 2019): Rebuilt the consumer app with React Native, with architecture supporting multiple vehicle types, internationalization, and over-the-air updates.
+- **Technical Lead, Mobile — Doorman** (June 2015–September 2018): Managed a team of mobile engineers building consumer and fleet apps for same-day delivery operations serving Rent the Runway, Casper, and Blue Apron.
+- **Co-Founder — Preamble** (August 2014–August 2015): Managed a team of developers and designers to launch on the App Store and grow a Bay Area community of founders and entrepreneurs.
+
+## Skills
+
+AI & agentic tooling (Claude Code, custom MCP server development, agentic workflows), TypeScript, Golang, Scala, React Native, React, Next.js, AWS, GitHub Actions, Datadog, PagerDuty, Rootly.
+
+## GitHub
+
+Active on GitHub since 2013, with dozens of public repositories across mobile, web, and developer tooling. Builds side projects in public.
+
+- [GitHub profile](https://github.com/kevinnguy): Public repositories and open-source work
+
+## Pages
+
+- [Homepage and resume](https://kevinnguy.com/): Experience, education, skills, and projects
+- [Sourdough calculator](https://kevinnguy.com/sourdough/): Baker's percentage calculator for sourdough bread
