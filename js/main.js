@@ -39,7 +39,7 @@
       const stars = repo.stargazers_count ? `<span>★ ${repo.stargazers_count}</span>` : "";
       const updated = repo.pushed_at ? formatDate(repo.pushed_at) : "";
 
-      const meta = [language, stars, updated].filter(Boolean).join("  ·  ");
+      const meta = [language, stars, updated].filter(Boolean).join(" | ");
 
       el.innerHTML = `
         <h3><a href="${escapeHtml(repo.html_url)}" target="_blank" rel="noopener">${escapeHtml(repo.name)}</a></h3>
