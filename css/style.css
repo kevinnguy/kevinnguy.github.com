@@ -70,16 +70,25 @@ nav {
 }
 
 .button-outline {
-  border: 2px solid #f35815;
   color: #111111;
   font-weight: 700;
-  padding: 5px 14px;
+  padding: 5px 4px;
   line-height: 1.4;
+  display: inline-flex;
+  align-items: center;
+}
+
+.header-buttons {
+  display: flex;
+  gap: 4px;
+}
+
+.button-outline svg {
+  display: block;
 }
 
 .button-outline:hover {
-  background: #f35815;
-  color: #ffffe9;
+  color: #f35815;
   text-decoration: none;
 }
 
@@ -185,6 +194,16 @@ h1 {
 }
 
 @media (max-width: 640px) {
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #fafafa;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e5e5e5;
+  }
+
   .intro {
     flex-direction: column;
     gap: 16px;
