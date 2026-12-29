@@ -185,9 +185,14 @@ h1 {
 }
 
 @media (max-width: 640px) {
+  .intro {
+    flex-direction: column;
+    gap: 16px;
+  }
+
   .avatar {
-    width: 72px;
-    height: 72px;
+    width: 6em;
+    height: 6em;
   }
 }
 
