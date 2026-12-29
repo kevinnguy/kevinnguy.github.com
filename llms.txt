@@ -6,12 +6,12 @@ Kevin Nguy is a software engineering leader based in San Francisco, CA. Across G
 
 ## Experience
 
-- **Senior Engineering Manager, Trading, Client Platform, & Prediction Markets — Gemini Trust Company** (February 2022–present): Leads engineering across trading, client platform, and prediction markets.
-- **Staff Software Engineer, R&D Mobile — Venmo (PayPal)** (July 2020–February 2022): Led the React Native module architecture enabling React Native adoption across Venmo's native iOS and Android codebases; architected and delivered Venmo's first React Native application; designed shared SDKs and component libraries used by 100+ engineers across Venmo and PayPal.
+- **Senior Engineering Manager, Trading, Client Platform, & Prediction Markets — Gemini Trust Company** (February 2022–present): Leads the engineering teams behind trading, client platform, and prediction markets, setting direction across multiple teams and product surfaces.
+- **Staff Software Engineer, R&D Mobile — Venmo (PayPal)** (July 2020–February 2022): Led the React Native module architecture enabling React Native adoption across Venmo's native iOS and Android codebases; helped architect and deliver Venmo's first React Native application; designed shared SDKs and component libraries used by 100+ engineers across Venmo and PayPal.
 - **Software Engineering Manager, Mobile — EasyPost** (July 2019–April 2020): Managed and grew the React Native mobile team from 0 to 10 engineers, designing the end-to-end interview and onboarding program; led development of the last-mile logistics app and shipping API integrations supporting millions of package deliveries.
 - **Software Engineering Manager — Scoot** (January 2019–July 2019): Managed a cross-functional team of junior developers; developed the end-to-end interview process and a three-month onboarding process for the junior full-stack developer role.
 - **Senior Software Engineer, React Native — Scoot** (September 2018–January 2019): Helped rebuild the consumer app with React Native, with architecture supporting multiple vehicle types, internationalization, and over-the-air updates.
-- **Technical Lead, Mobile — Doorman** (June 2015–September 2018): Managed a team of mobile engineers building consumer and fleet apps for same-day delivery operations serving Rent the Runway, Casper, and Blue Apron.
+- **Technical Lead, Mobile — Doorman** (June 2015–September 2018): Managed the mobile team building the consumer app for same-day delivery and return pickups (Rent the Runway, Casper, Blue Apron); led engineering on the React Native fleet platform for drivers and built internal iOS/Swift warehouse tools.
 - **Co-Founder — Preamble** (August 2014–August 2015): Managed a team of developers and designers to launch on the App Store and grow a Bay Area community of founders and entrepreneurs.
 
 ## Skills
