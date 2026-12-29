@@ -170,6 +170,27 @@ h1 {
   text-underline-offset: 10px;
 }
 
+.intro {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.avatar {
+  width: 96px;
+  height: 96px;
+  flex: none;
+  border-radius: 6px;
+  corner-shape: squircle;
+}
+
+@media (max-width: 640px) {
+  .avatar {
+    width: 72px;
+    height: 72px;
+  }
+}
+
 .tagline {
   margin: 0 0 8px;
   color: #414141;
