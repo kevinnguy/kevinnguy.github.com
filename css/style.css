@@ -606,11 +606,6 @@ footer .pipe {
   margin-bottom: 96px;
 }
 
-/* Retro text sits directly on the scene; a soft halo keeps it readable
-   over sky and clouds without a panel. */
-[data-theme="retro"] body {
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
-}
 
 [data-theme="retro"] code {
   border: 2px solid var(--heading);
