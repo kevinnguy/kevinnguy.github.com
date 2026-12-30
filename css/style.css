@@ -856,7 +856,9 @@ footer .pipe {
   }
 
   [data-theme="crystal"] .layout {
-    padding: 16px 12px 16px;
+    /* No side padding: .layout is already calc(100% - 24px) wide, so
+       the main window aligns with the header/footer margins. */
+    padding: 16px 0;
   }
 
   [data-theme="crystal"] main {
