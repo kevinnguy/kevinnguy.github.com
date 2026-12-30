@@ -1,6 +1,59 @@
-/* Flat off-white, monospace everywhere, same-size bold headings,
-   pipe separators, square corners, sparse saturated accents
-   (orange / blue) against charcoal text. */
+/* Themes: light (flat off-white, monospace, orange/blue accents),
+   dark (near-black, same accents lightened), retro (32-bit platformer
+   scene, pixel fonts, chunky borders). All colors flow through the
+   custom properties below; [data-theme] on <html> selects the set. */
+
+:root {
+  --bg: #fafafa;
+  --panel: transparent;
+  --text: #414141;
+  --heading: #111111;
+  --muted: #8b8b8b;
+  --faint: #bdbdbd;
+  --link: #0b6ec5;
+  --accent: #f35815;
+  --border: #d4d4d4;
+  --header-border: #e5e5e5;
+  --code-bg: #ebebeb;
+  --featured-bg: #f3fbff;
+  --featured-border: #414141;
+  --font-body: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
+    "Liberation Mono", monospace;
+  --font-heading: var(--font-body);
+}
+
+[data-theme="dark"] {
+  --bg: #111417;
+  --text: #d6d9de;
+  --heading: #f2f3f5;
+  --muted: #9aa3ad;
+  --faint: #4a525c;
+  --link: #6cb2f5;
+  --accent: #ff7a3c;
+  --border: #2a3038;
+  --header-border: #23282f;
+  --code-bg: #1c2128;
+  --featured-bg: #16222e;
+  --featured-border: #3a4654;
+}
+
+[data-theme="retro"] {
+  --bg: #5c94fc;
+  --panel: transparent;
+  --text: #2b2118;
+  --heading: #1a1a2e;
+  --muted: #6b5b45;
+  --faint: #b8a888;
+  --link: #0450c8;
+  --accent: #e52521;
+  --border: #c9b896;
+  --header-border: #1a1a2e;
+  --code-bg: #ffe9a8;
+  --featured-bg: rgba(255, 255, 255, 0.85);
+  --featured-border: #1a1a2e;
+  --font-body: "VT323", "IBM Plex Mono", monospace;
+  --font-heading: "Press Start 2P", "IBM Plex Mono", monospace;
+}
 
 * {
   box-sizing: border-box;
@@ -15,14 +68,57 @@ html {
 body {
   margin: 0;
   padding: 0;
-  color: #414141;
-  background: #fafafa;
-  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
-    "Liberation Mono", monospace;
+  color: var(--text);
+  background: var(--bg);
+  font-family: var(--font-body);
+}
+
+/* Retro scene: pure-CSS platformer backdrop (sky, pixel clouds, hills,
+   brick ground). Fixed behind the content panel; no image assets. */
+[data-theme="retro"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    /* brick ground strip */
+    repeating-linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.25) 0 3px,
+        transparent 3px 48px
+      )
+      left bottom / 100% 72px no-repeat,
+    repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.25) 0 3px,
+        transparent 3px 24px
+      )
+      left bottom / 100% 72px no-repeat,
+    linear-gradient(#c84c0c, #c84c0c) left bottom / 100% 72px no-repeat,
+    /* grass lip on the ground */
+    linear-gradient(#43b047, #43b047) left calc(100% - 72px) / 100% 14px
+      no-repeat,
+    /* hills */
+    radial-gradient(ellipse 340px 150px at 12% 108%, #43b047 62%, transparent 63%),
+    radial-gradient(ellipse 460px 190px at 88% 110%, #2e9e3a 62%, transparent 63%),
+    radial-gradient(ellipse 260px 110px at 55% 109%, #57c24f 62%, transparent 63%),
+    /* pixel clouds: blocky white clusters */
+    radial-gradient(ellipse 90px 26px at 14% 12%, #ffffff 70%, transparent 71%),
+    radial-gradient(ellipse 60px 22px at 19% 9%, #ffffff 70%, transparent 71%),
+    radial-gradient(ellipse 110px 28px at 78% 8%, #ffffff 70%, transparent 71%),
+    radial-gradient(ellipse 64px 22px at 84% 12%, #ffffff 70%, transparent 71%),
+    radial-gradient(ellipse 80px 24px at 48% 18%, rgba(255, 255, 255, 0.85) 70%, transparent 71%),
+    /* sky */
+    linear-gradient(#5c94fc 0%, #7db4ff 55%, #aee2ff 100%);
+}
+
+[data-theme="retro"] body {
+  font-size: 21px;
+  line-height: 1.45;
 }
 
 a {
-  color: #0b6ec5;
+  color: var(--link);
   text-decoration: none;
 }
 
@@ -31,13 +127,14 @@ a:hover {
   text-underline-offset: 3px;
 }
 
-a:focus-visible {
-  outline: 2px solid #f35815;
+a:focus-visible,
+.theme-switcher button:focus-visible {
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
 .pipe {
-  color: #bdbdbd;
+  color: var(--faint);
 }
 
 /* Header / nav */
@@ -46,6 +143,7 @@ header {
   max-width: 1120px;
   margin: 0 auto;
   padding: 20px 24px 8px;
+  background: var(--panel);
 }
 
 nav {
@@ -56,12 +154,13 @@ nav {
 }
 
 .nav-links a {
+  font-family: var(--font-heading);
   font-weight: 700;
-  color: #111111;
+  color: var(--heading);
 }
 
 .nav-links a:hover {
-  color: #0b6ec5;
+  color: var(--link);
   text-decoration: none;
 }
 
@@ -69,8 +168,55 @@ nav {
   margin: 0 10px;
 }
 
+/* Theme switcher: segmented control with an icon per theme */
+
+.theme-switcher {
+  display: flex;
+  align-items: stretch;
+  white-space: nowrap;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px;
+  gap: 2px;
+  background: var(--panel);
+}
+
+.theme-switcher button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  background: none;
+  border: none;
+  border-radius: 999px;
+  padding: 5px 9px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.theme-switcher button svg {
+  display: block;
+}
+
+.theme-switcher button:hover {
+  color: var(--accent);
+}
+
+.theme-switcher button[aria-pressed="true"] {
+  color: var(--bg);
+  background: var(--heading);
+}
+
+/* Social icons, under the summary */
+
+.social-links {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+
 .button-outline {
-  color: #111111;
+  color: var(--heading);
   font-weight: 700;
   padding: 5px 4px;
   line-height: 1.4;
@@ -78,17 +224,12 @@ nav {
   align-items: center;
 }
 
-.header-buttons {
-  display: flex;
-  gap: 6px;
-}
-
 .button-outline svg {
   display: block;
 }
 
 .button-outline:hover {
-  color: #f35815;
+  color: var(--accent);
   text-decoration: none;
 }
 
@@ -101,6 +242,7 @@ nav {
   display: grid;
   grid-template-columns: minmax(0, 750px) 290px;
   gap: 56px;
+  background: var(--panel);
 }
 
 main {
@@ -116,7 +258,7 @@ main {
 
 .toc-heading {
   margin: 0 0 12px;
-  color: #8b8b8b;
+  color: var(--muted);
 }
 
 .toc {
@@ -135,7 +277,7 @@ main {
 
 .toc-top::before {
   content: "* ";
-  color: #111111;
+  color: var(--heading);
 }
 
 .toc-sub {
@@ -144,19 +286,19 @@ main {
 
 .toc-sub::before {
   content: "- ";
-  color: #8b8b8b;
+  color: var(--muted);
 }
 
 .toc a {
-  color: #111111;
+  color: var(--heading);
 }
 
 .toc-sub a {
-  color: #414141;
+  color: var(--text);
 }
 
 .toc a:hover {
-  color: #0b6ec5;
+  color: var(--link);
 }
 
 /* Headings: no size hierarchy — weight, underline, whitespace */
@@ -165,16 +307,17 @@ h1,
 h2,
 h3,
 h4 {
+  font-family: var(--font-heading);
   font-size: 1rem;
   font-weight: 700;
-  color: #111111;
+  color: var(--heading);
   letter-spacing: 0;
 }
 
 h1 {
   margin: 0 0 12px;
   text-decoration: underline;
-  text-decoration-color: #f35815;
+  text-decoration-color: var(--accent);
   text-decoration-thickness: 3px;
   text-underline-offset: 10px;
 }
@@ -193,20 +336,45 @@ h1 {
   corner-shape: squircle;
 }
 
+[data-theme="dark"] .avatar {
+  border: 1px solid var(--border);
+}
+
 @media (max-width: 640px) {
   header {
     position: sticky;
     top: 0;
     z-index: 10;
-    background: #fafafa;
+    background: var(--bg);
     padding-top: 12px;
     padding-bottom: 12px;
-    border-bottom: 1px solid #e5e5e5;
+    border-bottom: 1px solid var(--header-border);
+  }
+
+    nav {
+    gap: 8px;
+  }
+
+  .nav-links {
+    white-space: nowrap;
+  }
+
+  .nav-links .pipe {
+    margin: 0 4px;
+  }
+
+  .theme-switcher button {
+    padding: 5px 2px;
   }
 
   .intro {
     flex-direction: column;
     gap: 16px;
+  }
+
+  [data-theme="retro"] .avatar {
+    width: 96px;
+    height: 96px;
   }
 
   .avatar {
@@ -217,7 +385,7 @@ h1 {
 
 .tagline {
   margin: 0 0 8px;
-  color: #414141;
+  color: var(--text);
 }
 
 section {
@@ -249,18 +417,18 @@ h4 {
 .org {
   display: inline;
   margin: 0;
-  color: #111111;
+  color: var(--heading);
 }
 
 .dates {
   display: inline;
   margin: 0;
-  color: #8b8b8b;
+  color: var(--muted);
 }
 
 .dates::before {
   content: " | ";
-  color: #bdbdbd;
+  color: var(--faint);
 }
 
 .job .summary {
@@ -285,25 +453,25 @@ h4 {
   content: "-";
   position: absolute;
   left: 0;
-  color: #8b8b8b;
+  color: var(--muted);
 }
 
 .skills li::before {
   content: "*";
   position: absolute;
   left: 0;
-  color: #111111;
+  color: var(--heading);
 }
 
 .skills strong {
-  color: #111111;
+  color: var(--heading);
 }
 
 /* Projects */
 
 .section-intro {
   margin: 0 0 24px;
-  color: #414141;
+  color: var(--text);
 }
 
 .featured {
@@ -313,15 +481,16 @@ h4 {
 /* Promo-box treatment: pale cyan fill, 1px dark square border */
 .featured-link {
   display: block;
-  background: #f3fbff;
-  border: 1px solid #414141;
+  background: var(--featured-bg);
+  border: 1px solid var(--featured-border);
   padding: 24px;
+  font-family: var(--font-heading);
   font-weight: 700;
-  color: #111111;
+  color: var(--heading);
 }
 
 .featured-link:hover {
-  color: #0b6ec5;
+  color: var(--link);
   text-decoration: none;
 }
 
@@ -332,7 +501,7 @@ h4 {
 
 .repo {
   padding: 20px 0;
-  border-top: 1px dashed #d4d4d4;
+  border-top: 1px dashed var(--border);
 }
 
 .repo:first-child {
@@ -345,27 +514,27 @@ h4 {
 }
 
 .repo a {
-  color: #0b6ec5;
+  color: var(--link);
 }
 
 .repo p {
   margin: 0;
-  color: #414141;
+  color: var(--text);
 }
 
 .repo .meta {
   margin-top: 8px;
-  color: #8b8b8b;
+  color: var(--muted);
 }
 
 .loading,
 .error {
-  color: #8b8b8b;
+  color: var(--muted);
 }
 
 code {
-  background: #ebebeb;
-  color: #111111;
+  background: var(--code-bg);
+  color: var(--heading);
   padding: 1px 4px;
   font-family: inherit;
 }
@@ -376,8 +545,9 @@ footer {
   max-width: 1120px;
   margin: 0 auto;
   padding: 24px 24px 48px;
-  border-top: 1px dashed #d4d4d4;
-  color: #8b8b8b;
+  border-top: 1px dashed var(--border);
+  color: var(--muted);
+  background: var(--panel);
 }
 
 footer p {
@@ -386,6 +556,59 @@ footer p {
 
 footer .pipe {
   margin: 0 6px;
+}
+
+/* Retro: pixel type scale, square corners, chunky borders and shadows.
+   Press Start 2P is wide, so headings shrink; VT323 body runs large. */
+
+[data-theme="retro"] h1,
+[data-theme="retro"] h2 {
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+[data-theme="retro"] h3,
+[data-theme="retro"] h4 {
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+[data-theme="retro"] .nav-links a {
+  font-size: 10px;
+  line-height: 1.8;
+}
+
+[data-theme="retro"] .featured-link {
+  font-size: 11px;
+  line-height: 1.8;
+  border: 3px solid var(--featured-border);
+  box-shadow: 5px 5px 0 rgba(26, 26, 46, 0.85);
+}
+
+[data-theme="retro"] .featured-link:hover {
+  color: var(--accent);
+}
+
+[data-theme="retro"] .avatar {
+  border-radius: 0;
+  corner-shape: square;
+  border: 3px solid var(--heading);
+  box-shadow: 4px 4px 0 rgba(26, 26, 46, 0.85);
+}
+
+[data-theme="retro"] footer {
+  border-top: 1px dashed var(--border);
+  margin-bottom: 96px;
+}
+
+/* Retro text sits directly on the scene; a soft halo keeps it readable
+   over sky and clouds without a panel. */
+[data-theme="retro"] body {
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+[data-theme="retro"] code {
+  border: 2px solid var(--heading);
 }
 
 /* Small screens: single column, no sidebar */
