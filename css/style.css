@@ -78,7 +78,12 @@ body {
 [data-theme="retro"] body::before {
   content: "";
   position: fixed;
-  inset: 0;
+  /* 100lvh (large viewport) so the ground stays anchored below the
+     iOS Safari toolbar instead of leaving a gap when it collapses. */
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100lvh;
   z-index: -1;
   background:
     /* brick ground strip */
