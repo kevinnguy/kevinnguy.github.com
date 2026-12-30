@@ -346,6 +346,10 @@ h1 {
 }
 
 @media (max-width: 640px) {
+  .theme-switcher button {
+    padding: 6px 14px;
+  }
+
   header {
     position: sticky;
     top: 0;
@@ -368,9 +372,6 @@ h1 {
     margin: 0 4px;
   }
 
-  .theme-switcher button {
-    padding: 5px 2px;
-  }
 
   .intro {
     flex-direction: column;
