@@ -32,47 +32,77 @@
   <style>
     /* Page-specific bits for tinycli.html only. Colors flow through the
        same custom properties as the rest of the site, so all four
-       themes work without touching css/style.css. */
-    .spec-table {
+       themes work without touching css/style.css. The article body is
+       rendered at load from tinycli.md in the tinycli repo. */
+    #content table {
       width: 100%;
       border-collapse: collapse;
       margin: 16px 0 24px;
     }
-    .spec-table th,
-    .spec-table td {
+    #content th,
+    #content td {
       text-align: left;
       vertical-align: top;
       padding: 6px 12px 6px 0;
       border-top: 1px dashed var(--border);
     }
-    .spec-table th {
+    #content th {
       color: var(--heading);
       font-weight: 700;
       white-space: nowrap;
     }
-    .spec-table tr:first-child th,
-    .spec-table tr:first-child td {
+    #content thead th {
       border-top: none;
     }
-    .note {
-      color: var(--muted);
+    #content h2,
+    #content h3 {
+      scroll-margin-top: 24px;
     }
-    .formula {
+    #content ul {
+      list-style: none;
+      margin: 12px 0 0;
+      padding: 0;
+    }
+    #content ul li {
+      position: relative;
+      padding-left: 2.2ch;
+      margin-bottom: 8px;
+    }
+    #content ul li::before {
+      content: "*";
+      position: absolute;
+      left: 0;
+      color: var(--heading);
+    }
+    #content ul ul {
+      margin-top: 8px;
+    }
+    #content li strong {
+      color: var(--heading);
+    }
+    #content pre {
       display: block;
       margin: 16px 0;
       padding: 16px 20px;
       background: var(--code-bg);
       color: var(--heading);
       overflow-x: auto;
-      white-space: nowrap;
+      white-space: pre;
+      font: inherit;
     }
-    [data-theme="retro"] .formula,
-    [data-theme="crystal"] .formula {
+    [data-theme="retro"] #content pre,
+    [data-theme="crystal"] #content pre {
       border: 2px solid var(--heading);
     }
-    [data-theme="crystal"] .formula {
+    [data-theme="crystal"] #content pre {
       border: 1px solid rgba(255, 255, 255, 0.5);
       border-radius: 4px;
+    }
+    #content .note {
+      color: var(--muted);
+    }
+    .load-state {
+      color: var(--muted);
     }
   </style>
 </head>
@@ -92,131 +122,18 @@
 
   <div class="layout">
     <main>
-      <h1>tinycli</h1>
-      <p class="tagline">A dedicated inference engine for one small model, built to run fast on my Mac. I am new to inference internals, so this page is partly a project log and partly my notes on how this stuff works.</p>
-      <div class="featured">
-        <a href="https://github.com/kevinnguy/tinycli" class="featured-link">github.com/kevinnguy/tinycli</a>
+      <div id="content">
+        <h1>tinycli</h1>
+        <p class="load-state">Loading...</p>
+        <noscript>
+          <p>This page renders its content from Markdown with JavaScript. You can read it directly at <a href="https://github.com/kevinnguy/tinycli/blob/main/tinycli.md">github.com/kevinnguy/tinycli/blob/main/tinycli.md</a>.</p>
+        </noscript>
       </div>
-
-      <section id="what">
-        <h2>What tinycli is</h2>
-        <p>tinycli started as a general local inference CLI in Rust. The idea was a small model server plus pluggable tasks, with commit messages first and a grammar checker second. The first version ran on llama.cpp with swappable models, and it was loosely replicating a tool called Locommit that I liked. It worked, and it taught me the shape of the problem, but it was generic in exactly the way most local inference tools are generic.</p>
-        <p>On January 1, 2027 I reset the direction. I had been reading about Inco Splash, an inference engine built around one specific model instead of around a catalog of models. Their argument is that generality costs speed, because a general engine has to handle any model shape, any architecture, and any workload, while a dedicated engine can bake all of that in ahead of time. That clicked for me. tinycli only ever needs to do two small jobs, so why should it pay for flexibility it will never use.</p>
-        <p>The new goal is a very optimized, fast token output engine for one specific model that I choose, running only on Metal on Apple silicon. Speed is the number one priority. Model size and low RAM come next, with a goal of staying under 2 GB of RAM, though that limit can flex if a different choice is measurably faster. Commit messages are still the first task, and the grammar checker is still second.</p>
-      </section>
-
-      <section id="model">
-        <h2>The model</h2>
-        <p>I picked Qwen3.5-0.8B, text only, with the vision encoder stripped out. It is the smallest current model I found that still looks capable for these tasks, and at 4-bit quantization the weights are roughly half a gigabyte. Small weights matter twice here. They use little RAM, and because generating each token reads essentially all of the weights from memory, fewer bytes also means faster output.</p>
-        <p>I also looked at Muse Glimmer, since it is built for running locally, but it only exists at 30 billion parameters and its 4-bit build is around 17 GB. That is a different class of machine than what I want tinycli to be, so it was out.</p>
-        <p>The target machine is my M4 Mac, and I am not building a CPU fallback or a cross platform path. The context window is capped at 4,000 tokens even though the model supports far more, because a git diff does not need more than that and a fixed cap lets the engine preallocate its memory once instead of resizing as it goes.</p>
-      </section>
-
-      <section id="architecture">
-        <h2>Architecture</h2>
-        <p>The model has 24 layers, and they are not all the same kind. Eighteen of them are Gated DeltaNet layers, which keep a fixed size summary state as they read. The other six are gated attention layers, which can look back at earlier tokens directly. The pattern repeats in groups of four, three DeltaNet layers and then one attention layer.</p>
-
-        <table class="spec-table">
-          <tr><th>Model</th><td>Qwen3.5-0.8B, text only</td></tr>
-          <tr><th>Layers</th><td>24 total, 18 Gated DeltaNet and 6 gated attention</td></tr>
-          <tr><th>Hidden size</th><td>1024</td></tr>
-          <tr><th>Feed forward</th><td>3584, SwiGLU</td></tr>
-          <tr><th>Vocabulary</th><td>248,320 tokens, embedding tied to the output head</td></tr>
-          <tr><th>Context cap</th><td>4,000 tokens, preallocated</td></tr>
-          <tr><th>Weights at Q4</th><td>about 0.53 GB</td></tr>
-          <tr><th>Weights at Q8</th><td>about 0.83 GB</td></tr>
-          <tr><th>Weights at BF16</th><td>about 1.56 GB</td></tr>
-          <tr><th>Platform</th><td>Metal only, Apple silicon, M4 target</td></tr>
-          <tr><th>Host language</th><td>Rust</td></tr>
-        </table>
-
-        <p>One detail surprised me. The vocabulary is 248,320 tokens, and the embedding table that maps tokens into the model is about a third of all the parameters. A third of this model is spent on knowing words, many of which a commit message will never use. Pruning that vocabulary down to the tokens these tasks actually emit is a possible later optimization, and it is the kind of trick only a task specific engine can pull.</p>
-
-        <h3 id="quantization-plan">Quantization plan</h3>
-        <p>The plan is mixed precision. The large matrix multiplications in the feed forward and attention layers will use affine 4-bit quantization in groups of 64, which is the same scheme Inco uses natively. The more sensitive parts, like the DeltaNet projections, the norms, and the embedding and output head, stay at 8-bit or BF16. DeltaNet layers are known to be sensitive to quantization, and the output head runs over all 248,320 vocabulary rows for every token, so its quality is basically the output quality.</p>
-        <p>Which precision wins is a measurement question, not a taste question. At this model size the engine might be limited by kernel launch overhead before it is limited by memory bandwidth, in which case 8-bit everywhere could be just as fast as 4-bit with better quality. The packer will take precision per tensor class as a flag, and I will measure the variants on the M4 and keep whatever is actually fastest.</p>
-
-        <h3 id="engine-shape">Engine shape</h3>
-        <ul class="skills">
-          <li><strong>Compile time constants.</strong> Every model dimension is baked into the code. There is no runtime shape dispatch and no generic architecture handling.</li>
-          <li><strong>One fused decode step.</strong> All 24 layers are submitted to the GPU as a single unit per token, instead of the CPU coordinating kernel by kernel.</li>
-          <li><strong>Fused kernels per layer type.</strong> Each DeltaNet block, attention block, and feed forward block gets its own fused kernels, aiming for three or four GPU dispatches per layer.</li>
-          <li><strong>Separate prefill path.</strong> Reading the prompt is a different workload from generating tokens, so it gets different kernels.</li>
-          <li><strong>Prefix caching.</strong> The fixed system prompt for each task is computed once when the server starts and reused for every request.</li>
-          <li><strong>Constrained decoding.</strong> A commit message has a rigid format, so the sampler can enforce that format directly instead of asking nicely in the prompt and validating afterwards.</li>
-          <li><strong>Prompt lookup speculation, later.</strong> Commit messages copy identifiers straight from the diff, and grammar corrections mostly copy the input, so guessing tokens from the prompt itself should hit often. No draft model needed.</li>
-          <li><strong>A packer.</strong> Weights are downloaded once and repacked offline into the exact layout the kernels want, instead of being converted on every load.</li>
-          <li><strong>Persistent server.</strong> The model stays loaded in a small server process, so running a task does not pay the model load cost every time.</li>
-        </ul>
-      </section>
-
-      <section id="learning">
-        <h2>What I am learning</h2>
-        <p>I came into this knowing very little about inference internals, so here is the high level version of everything above, in the order it made sense to me.</p>
-
-        <h3 id="weights">Weights</h3>
-        <p>The model itself is just a large pile of numbers organized into matrices. Qwen3.5-0.8B has about 800 million of them. Training is how those numbers got their values. Inference is using them. When you download a model you are downloading these numbers, and everything else in this project is machinery for doing math with them quickly.</p>
-
-        <h3 id="forward-pass">The forward pass</h3>
-        <p>Your prompt gets converted into tokens, which are chunks of text represented as numbers. Those numbers flow through all 24 layers of math, and out the other end comes a probability for every possible next token. The engine picks one token, appends it to the text, and runs the whole model again. One full run produces one token, so a 30 token commit message means running the entire model 30 times. That is why speed is measured in tokens per second.</p>
-
-        <h3 id="attention-vs-gdn">Attention vs Gated DeltaNet</h3>
-        <p>Each layer has to mix information between tokens, so the model can tell that the word fix refers to the bug mentioned earlier in the diff. Attention does this by letting each token look back at all the previous tokens. It is powerful, but the data it needs for that lookback grows with every token. That stored lookback data is the KV cache, and on long contexts it can use more memory than the model itself.</p>
-        <p>Gated DeltaNet takes a different approach. Instead of looking back, it keeps a fixed size summary state, like a notebook it updates as it reads. Each new token writes a small correction into the notebook, and a gate controls how quickly old notes fade. The notebook is the same size whether the text is a sentence or a book, which is great for memory, but a summary is lossy in a way that looking back at the original text is not. Qwen3.5 mixes both approaches, mostly notebooks with a few lookback layers, which seems like a reasonable trade at this size.</p>
-
-        <h3 id="kernels">Kernels and kernel shapes</h3>
-        <p>A kernel is a small program that runs on the GPU. The GPU has thousands of tiny cores, and a kernel is the instruction sheet they all execute in parallel on different slices of the data. The main kernel in inference is matrix multiplication, multiplying the input numbers by a weight matrix.</p>
-        <p>The shape of a kernel is the dimensions it is built for. A matrix multiplication kernel is tuned like a seating chart, deciding how many cores work on which block of the matrix and how much data fits in fast on-chip memory. A chart designed for a wide matrix wastes seats on a narrow one. General engines use one adjustable chart for every model. A dedicated engine builds the exact chart for one model and bakes it in at compile time. Fusing kernels means combining several steps into one GPU program so the data does not make round trips to memory between steps.</p>
-
-        <h3 id="quantization">Quantization</h3>
-        <p>Quantization means storing the weights with fewer bits. BF16 uses 16 bits per weight and 4-bit quantization uses about 4.5, so the model gets much smaller. Smaller is not just about disk and RAM. Since generating each token reads essentially all the weights from memory once, fewer bytes to read also means faster generation, at least until some other overhead becomes the bottleneck. The cost is rounding error. The numbers get slightly wrong, so output quality drops a little. The group of 64 part means weights are stored in groups of 64 that share a scale and offset used to reconstruct approximate values.</p>
-
-        <h3 id="prefill-decode">Prefill vs decode</h3>
-        <p>There are two different workloads hiding inside one request. Prefill reads your prompt, hundreds of tokens at once, with big parallel matrix multiplications. It is limited by compute. Decode generates one token at a time with small matrix multiplications, re-reading all the weights for each single token. It is limited by memory. They want different kernels, which is why dedicated engines build separate ones instead of using a single path for both.</p>
-
-        <h3 id="speculative">Draft models and speculative decoding</h3>
-        <p>Speculative decoding is a guessing trick. A small fast draft model guesses the next several tokens, then the big model checks all of those guesses in a single pass. Guesses that match what the big model would have said are kept for free, and generation jumps ahead. It only works well if the guesser thinks like the big model, which is why Inco trains a separate draft model for each model they support. For tinycli I am hoping to skip the draft model entirely, because commit messages and grammar corrections copy so much text from the input that guessing from the prompt itself might be enough.</p>
-
-        <h3 id="bandwidth">Memory bandwidth is the speed limit</h3>
-        <p>The single most useful number for reasoning about local inference speed is memory bandwidth, meaning how fast bytes can move from RAM to the GPU cores. Decode reads roughly all the weights for every token, so there is a hard ceiling on speed.</p>
-        <span class="formula">tokens per second &lt;= memory bandwidth / weight bytes</span>
-        <p>This is why quantization and model size are speed decisions, not just storage decisions. It is also why a small model on a fast chip can feel instant while a large model on the same chip crawls. Everything in the tinycli design, from the tiny model to the fused kernels to the fixed context cap, is really about staying close to that ceiling instead of wasting time on overhead.</p>
-      </section>
-
-      <section id="status">
-        <h2>Build order and status</h2>
-        <p>The plan lives in ENGINE.md in the repo. The build order is deliberate, starting with the riskiest piece.</p>
-        <ul class="skills">
-          <li><strong>Done.</strong> The plan, the engine scaffold with model dimensions as compile time constants, and a CPU reference implementation of one Gated DeltaNet layer in Rust. That reference is the correctness anchor the Metal kernel will be checked against, and it has 7 passing tests, including proof that processing a sequence at once matches stepping token by token.</li>
-          <li><strong>Next.</strong> Download the real checkpoint and validate the reference against llama.cpp outputs, then build the packer that converts weights into our layout.</li>
-          <li><strong>Then.</strong> The full forward pass, the tokenizer, and the commit task end to end through the existing server and CLI.</li>
-          <li><strong>Then.</strong> The speed pass. Fusing dispatches, tuning tile sizes for the M4, measuring quantization variants, and adding prefix caching.</li>
-          <li><strong>Later.</strong> The grammar checker, vocabulary pruning, and prompt lookup speculation.</li>
-        </ul>
-        <p class="note">Honest status as of January 1, 2027. The plan, scaffold, and DeltaNet reference are pushed to the tinycli repo as commit ab206e4c. The reference has not been verified against real checkpoint weights yet, and no Metal code has compiled, because that can only happen on my Mac. Synthetic tests cannot catch a transposed weight layout, so the checkpoint validation is the load bearing check and it is still owed.</p>
-        <p>The code is at <a href="https://github.com/kevinnguy/tinycli">github.com/kevinnguy/tinycli</a> if you want to follow along.</p>
-      </section>
     </main>
 
     <aside class="sidebar">
       <p class="toc-heading">Table of contents</p>
-      <ul class="toc">
-        <li class="toc-top"><a href="#what">What tinycli is</a></li>
-        <li class="toc-top"><a href="#model">The model</a></li>
-        <li class="toc-top"><a href="#architecture">Architecture</a></li>
-        <li class="toc-sub"><a href="#quantization-plan">Quantization plan</a></li>
-        <li class="toc-sub"><a href="#engine-shape">Engine shape</a></li>
-        <li class="toc-top"><a href="#learning">What I am learning</a></li>
-        <li class="toc-sub"><a href="#weights">Weights</a></li>
-        <li class="toc-sub"><a href="#forward-pass">The forward pass</a></li>
-        <li class="toc-sub"><a href="#attention-vs-gdn">Attention vs DeltaNet</a></li>
-        <li class="toc-sub"><a href="#kernels">Kernels</a></li>
-        <li class="toc-sub"><a href="#quantization">Quantization</a></li>
-        <li class="toc-sub"><a href="#prefill-decode">Prefill vs decode</a></li>
-        <li class="toc-sub"><a href="#speculative">Speculative decoding</a></li>
-        <li class="toc-sub"><a href="#bandwidth">Memory bandwidth</a></li>
-        <li class="toc-top"><a href="#status">Build order and status</a></li>
-      </ul>
+      <ul class="toc" id="toc"></ul>
     </aside>
   </div>
 
@@ -224,6 +141,258 @@
     <p><a href="https://github.com/kevinnguy">github.com/kevinnguy</a> <span class="pipe">|</span> <span class="built">Built with HTML, CSS, and vanilla JS. Hosted on GitHub Pages.</span></p>
   </footer>
 
+  <script>
+    // The article body lives in tinycli.md in the tinycli repo, so
+    // editing that file updates this page. Fetched and rendered here
+    // with a small Markdown parser covering what the file uses:
+    // headings, paragraphs, bold, italic, inline code, links, images,
+    // lists, tables, fenced code, blockquotes, and horizontal rules.
+    (function () {
+      var SOURCE = "https://raw.githubusercontent.com/kevinnguy/tinycli/main/tinycli.md";
+      var FALLBACK = "https://github.com/kevinnguy/tinycli/blob/main/tinycli.md";
+      var content = document.getElementById("content");
+      var toc = document.getElementById("toc");
+
+      function esc(s) {
+        return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+      function escAttr(s) {
+        return esc(s).replace(/"/g, "&quot;");
+      }
+      function safeUrl(url) {
+        return /^(https?:\/\/|mailto:|#|\/|\.)/.test(url) ? url : "#";
+      }
+
+      function inline(text) {
+        var codes = [];
+        text = text.replace(/`([^`]+)`/g, function (m, code) {
+          codes.push("<code>" + esc(code) + "</code>");
+          return "\u0000" + (codes.length - 1) + "\u0000";
+        });
+        text = esc(text);
+        text = text.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, function (m, alt, url) {
+          return '<img src="' + escAttr(safeUrl(url)) + '" alt="' + escAttr(alt) + '">';
+        });
+        text = text.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (m, label, url) {
+          return '<a href="' + escAttr(safeUrl(url)) + '">' + label + "</a>";
+        });
+        text = text.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        text = text.replace(/__([^_]+)__/g, "<strong>$1</strong>");
+        text = text.replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
+        text = text.replace(/(^|[^A-Za-z0-9])_([^_\n]+)_/g, "$1<em>$2</em>");
+        text = text.replace(/~~([^~]+)~~/g, "<del>$1</del>");
+        text = text.replace(/\u0000(\d+)\u0000/g, function (m, i) { return codes[+i]; });
+        return text;
+      }
+
+      function slugify(text) {
+        return text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+      }
+      // Keep the anchor ids the static version of this page used.
+      var KNOWN_IDS = {
+        "what-tinycli-is": "what",
+        "the-model": "model",
+        "what-i-am-learning": "learning",
+        "build-order-and-status": "status",
+        "attention-vs-gated-deltanet": "attention-vs-gdn",
+        "kernels-and-kernel-shapes": "kernels",
+        "draft-models-and-speculative-decoding": "speculative",
+        "memory-bandwidth-is-the-speed-limit": "bandwidth"
+      };
+
+      function splitRow(line) {
+        return line.trim().replace(/^\||\|$/g, "").split("|").map(function (c) { return c.trim(); });
+      }
+      function isTableSep(line) {
+        return /^\s*\|?[\s:|-]+\|?\s*$/.test(line) && line.indexOf("-") !== -1;
+      }
+
+      function render(md) {
+        var lines = md.replace(/\r\n?/g, "\n").split("\n");
+        var html = [];
+        var headings = [];
+        var usedIds = {};
+        var i = 0;
+
+        function headingId(text) {
+          var slug = slugify(text);
+          var id = KNOWN_IDS[slug] || slug;
+          if (usedIds[id]) { var n = 2; while (usedIds[id + "-" + n]) n++; id = id + "-" + n; }
+          usedIds[id] = true;
+          return id;
+        }
+
+        while (i < lines.length) {
+          var line = lines[i];
+
+          if (/^\s*$/.test(line)) { i++; continue; }
+
+          var fence = line.match(/^\s*```/);
+          if (fence) {
+            var buf = [];
+            i++;
+            while (i < lines.length && !/^\s*```/.test(lines[i])) { buf.push(lines[i]); i++; }
+            i++; // closing fence
+            html.push("<pre>" + esc(buf.join("\n")) + "</pre>");
+            continue;
+          }
+
+          var h = line.match(/^(#{1,6})\s+(.*?)\s*#*\s*$/);
+          if (h) {
+            var level = h[1].length;
+            var text = h[2];
+            var id = headingId(text);
+            if (level === 2 || level === 3) headings.push({ level: level, text: text, id: id });
+            html.push("<h" + level + ' id="' + id + '">' + inline(text) + "</h" + level + ">");
+            i++;
+            continue;
+          }
+
+          if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(line)) { html.push("<hr>"); i++; continue; }
+
+          if (/^\s*>/.test(line)) {
+            var quote = [];
+            while (i < lines.length && /^\s*>/.test(lines[i])) {
+              quote.push(lines[i].replace(/^\s*>\s?/, ""));
+              i++;
+            }
+            html.push("<blockquote>" + render(quote.join("\n")).html + "</blockquote>");
+            continue;
+          }
+
+          if (line.indexOf("|") !== -1 && i + 1 < lines.length && isTableSep(lines[i + 1])) {
+            var headCells = splitRow(line);
+            i += 2;
+            var rows = [];
+            while (i < lines.length && lines[i].indexOf("|") !== -1 && !/^\s*$/.test(lines[i])) {
+              rows.push(splitRow(lines[i]));
+              i++;
+            }
+            var t = "<table><thead><tr>" +
+              headCells.map(function (c) { return "<th>" + inline(c) + "</th>"; }).join("") +
+              "</tr></thead><tbody>";
+            rows.forEach(function (row) {
+              t += "<tr>" + row.map(function (c, idx) {
+                return idx === 0 ? "<th>" + inline(c) + "</th>" : "<td>" + inline(c) + "</td>";
+              }).join("") + "</tr>";
+            });
+            html.push(t + "</tbody></table>");
+            continue;
+          }
+
+          var item = line.match(/^(\s*)([-*+]|\d+[.)])\s+(.*)$/);
+          if (item) {
+            var ordered = /\d/.test(item[2]);
+            var items = [];
+            while (i < lines.length) {
+              var m = lines[i].match(/^(\s*)([-*+]|\d+[.)])\s+(.*)$/);
+              if (!m) break;
+              var entry = { indent: m[1].length, text: m[3] };
+              i++;
+              // Continuation lines indented under the item.
+              while (i < lines.length && /^\s{2,}\S/.test(lines[i]) &&
+                     !/^(\s*)([-*+]|\d+[.)])\s+/.test(lines[i])) {
+                entry.text += " " + lines[i].trim();
+                i++;
+              }
+              items.push(entry);
+            }
+            html.push(renderList(items, ordered));
+            continue;
+          }
+
+          var para = [line.trim()];
+          i++;
+          while (i < lines.length && !/^\s*$/.test(lines[i]) &&
+                 !/^(#{1,6})\s+/.test(lines[i]) && !/^\s*```/.test(lines[i]) &&
+                 !/^(\s*)([-*+]|\d+[.)])\s+/.test(lines[i]) && !/^\s*>/.test(lines[i]) &&
+                 !(lines[i].indexOf("|") !== -1 && i + 1 < lines.length && isTableSep(lines[i + 1]))) {
+            para.push(lines[i].trim());
+            i++;
+          }
+          html.push("<p>" + inline(para.join(" ")) + "</p>");
+        }
+        return { html: html.join("\n"), headings: headings };
+      }
+
+      function renderList(items, ordered) {
+        var tag = ordered ? "ol" : "ul";
+        var out = "<" + tag + ">";
+        var depth = 0;
+        items.forEach(function (entry, idx) {
+          var level = entry.indent >= 2 ? 1 : 0;
+          if (idx === 0) {
+            out += "<li>" + inline(entry.text);
+          } else if (level > depth) {
+            out += "<" + tag + "><li>" + inline(entry.text);
+          } else if (level < depth) {
+            out += "</li></" + tag + "></li><li>" + inline(entry.text);
+          } else {
+            out += "</li><li>" + inline(entry.text);
+          }
+          depth = level;
+        });
+        out += "</li>";
+        if (depth > 0) out += "</" + tag + "></li>";
+        return out + "</" + tag + ">";
+      }
+
+      function decorate() {
+        // Match the static page's treatment: the italic mirror note is
+        // muted, the first plain paragraph is the tagline, and a
+        // paragraph that is only the repo link becomes the featured box.
+        var paras = content.querySelectorAll(":scope > p");
+        var sawTagline = false;
+        paras.forEach(function (p) {
+          var onlyLink = p.children.length === 1 && p.firstElementChild.tagName === "A" &&
+            p.textContent.trim() === p.firstElementChild.textContent.trim();
+          var onlyEm = p.children.length === 1 && p.firstElementChild.tagName === "EM";
+          if (onlyEm && !sawTagline) {
+            p.className = "note";
+          } else if (onlyLink && /github\.com\/kevinnguy\/tinycli/.test(p.firstElementChild.href)) {
+            var div = document.createElement("div");
+            div.className = "featured";
+            var a = p.firstElementChild;
+            a.className = "featured-link";
+            div.appendChild(a);
+            p.replaceWith(div);
+          } else if (!sawTagline) {
+            p.className = "tagline";
+            sawTagline = true;
+          }
+        });
+      }
+
+      function buildToc(headings) {
+        toc.innerHTML = headings.map(function (h) {
+          var cls = h.level === 2 ? "toc-top" : "toc-sub";
+          return '<li class="' + cls + '"><a href="#' + h.id + '">' + esc(h.text) + "</a></li>";
+        }).join("");
+      }
+
+      fetch(SOURCE, { cache: "no-cache" })
+        .then(function (res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.text();
+        })
+        .then(function (md) {
+          var result = render(md);
+          content.innerHTML = result.html;
+          decorate();
+          buildToc(result.headings);
+          if (location.hash) {
+            var target = document.getElementById(location.hash.slice(1));
+            if (target) target.scrollIntoView();
+          }
+        })
+        .catch(function () {
+          content.innerHTML = "<h1>tinycli</h1>" +
+            '<p class="load-state">This page could not load its content. ' +
+            'You can read it directly at <a href="' + FALLBACK + '">' +
+            "github.com/kevinnguy/tinycli/blob/main/tinycli.md</a>.</p>";
+        });
+    })();
+  </script>
   <script>
     (function () {
       var colors = { light: "#fafafa", dark: "#111417", retro: "#5c94fc", crystal: "#000088" };
