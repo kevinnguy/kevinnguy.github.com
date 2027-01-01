@@ -1,0 +1,75 @@
+/* Shared styles for Markdown project pages (see PROJECT-PAGES.md).
+   Colors flow through the same custom properties as the rest of the
+   site, so all four themes work without touching css/style.css. The
+   article body is rendered at load from a Markdown file in the
+   project repo by js/md-page.js. */
+#content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0 24px;
+}
+#content th,
+#content td {
+  text-align: left;
+  vertical-align: top;
+  padding: 6px 12px 6px 0;
+  border-top: 1px dashed var(--border);
+}
+#content th {
+  color: var(--heading);
+  font-weight: 700;
+  white-space: nowrap;
+}
+#content thead th {
+  border-top: none;
+}
+#content h2,
+#content h3 {
+  scroll-margin-top: 24px;
+}
+#content ul {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+#content ul li {
+  position: relative;
+  padding-left: 2.2ch;
+  margin-bottom: 8px;
+}
+#content ul li::before {
+  content: "*";
+  position: absolute;
+  left: 0;
+  color: var(--heading);
+}
+#content ul ul {
+  margin-top: 8px;
+}
+#content li strong {
+  color: var(--heading);
+}
+#content pre {
+  display: block;
+  margin: 16px 0;
+  padding: 16px 20px;
+  background: var(--code-bg);
+  color: var(--heading);
+  overflow-x: auto;
+  white-space: pre;
+  font: inherit;
+}
+[data-theme="retro"] #content pre,
+[data-theme="crystal"] #content pre {
+  border: 2px solid var(--heading);
+}
+[data-theme="crystal"] #content pre {
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 4px;
+}
+#content .note {
+  color: var(--muted);
+}
+.load-state {
+  color: var(--muted);
+}

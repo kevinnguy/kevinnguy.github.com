@@ -1,0 +1,80 @@
+<!-- Template for Markdown project pages. Do not edit by hand for a
+     new page; run tools/new-project-page.py. See PROJECT-PAGES.md.
+     Placeholders: {{SLUG}} {{TITLE}} {{DESCRIPTION}} {{MD_URL}}
+     {{FALLBACK_URL}} {{FALLBACK_LABEL}} {{FEATURED_LINK_PATTERN}}
+     {{STYLE_CSS_V}} {{MD_CSS_V}} {{MD_JS_V}} -->
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="{{DESCRIPTION}}">
+  <link rel="canonical" href="https://kevinnguy.com/{{SLUG}}.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="{{TITLE}} — Kevin Nguy">
+  <meta property="og:description" content="{{DESCRIPTION}}">
+  <meta property="og:url" content="https://kevinnguy.com/{{SLUG}}.html">
+  <title>{{TITLE}} — Kevin Nguy</title>
+  <meta name="theme-color" content="#fafafa">
+  <script>
+    // Apply the saved theme before first paint (no flash).
+    (function () {
+      var colors = { light: "#fafafa", dark: "#111417", retro: "#5c94fc", crystal: "#000088" };
+      try {
+        var saved = localStorage.getItem("theme");
+        if (saved && colors[saved]) {
+          document.documentElement.setAttribute("data-theme", saved);
+          document.querySelector('meta[name="theme-color"]').setAttribute("content", colors[saved]);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v={{STYLE_CSS_V}}">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="css/md-page.css?v={{MD_CSS_V}}">
+</head>
+<body>
+  <header>
+    <nav>
+      <div class="nav-links">
+        <a href="/#resume">About me</a>
+        <span class="pipe">|</span>
+        <a href="/#projects">Projects</a>
+      </div>
+      <div class="theme-switcher" role="group" aria-label="Theme">
+        <button type="button" data-theme-choice="light" aria-pressed="true" aria-label="Light theme" title="Light"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button><button type="button" data-theme-choice="dark" aria-pressed="false" aria-label="Dark theme" title="Dark"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button><button type="button" data-theme-choice="retro" aria-pressed="false" aria-label="Retro theme" title="Retro"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h4M8 10v4M15 13h.01M18 11h.01"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg></button><button type="button" data-theme-choice="crystal" aria-pressed="false" aria-label="Crystal theme" title="Crystal"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l5 7-5 13L7 9z"/><path d="M7 9h10"/><path d="M12 9v13"/></svg></button>
+      </div>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <main>
+      <div id="content"
+           data-md-source="{{MD_URL}}"
+           data-md-fallback="{{FALLBACK_URL}}"
+           data-md-title="{{TITLE}}"
+           data-md-featured-link="{{FEATURED_LINK_PATTERN}}">
+        <h1>{{TITLE}}</h1>
+        <p class="load-state">Loading...</p>
+        <noscript>
+          <p>This page renders its content from Markdown with JavaScript. You can read it directly at <a href="{{FALLBACK_URL}}">{{FALLBACK_LABEL}}</a>.</p>
+        </noscript>
+      </div>
+    </main>
+
+    <aside class="sidebar">
+      <p class="toc-heading">Table of contents</p>
+      <ul class="toc" id="toc"></ul>
+    </aside>
+  </div>
+
+  <footer>
+    <p><a href="https://github.com/kevinnguy">github.com/kevinnguy</a> <span class="pipe">|</span> <span class="built">Built with HTML, CSS, and vanilla JS. Hosted on GitHub Pages.</span></p>
+  </footer>
+
+  <script src="js/md-page.js?v={{MD_JS_V}}"></script>
+</body>
+</html>
