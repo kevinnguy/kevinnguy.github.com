@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="tinycli is a dedicated Metal inference engine for one small model, Qwen3.5-0.8B, built for fast local commit messages and grammar checks. Notes on the architecture and what I am learning about how local inference works.">
+  <link rel="canonical" href="https://kevinnguy.com/tinycli.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="tinycli — Kevin Nguy">
+  <meta property="og:description" content="A dedicated Metal inference engine for one small model. Architecture notes and what I am learning about local inference.">
+  <meta property="og:url" content="https://kevinnguy.com/tinycli.html">
+  <title>tinycli — Kevin Nguy</title>
+  <meta name="theme-color" content="#fafafa">
+  <script>
+    // Apply the saved theme before first paint (no flash).
+    (function () {
+      var colors = { light: "#fafafa", dark: "#111417", retro: "#5c94fc", crystal: "#000088" };
+      try {
+        var saved = localStorage.getItem("theme");
+        if (saved && colors[saved]) {
+          document.documentElement.setAttribute("data-theme", saved);
+          document.querySelector('meta[name="theme-color"]').setAttribute("content", colors[saved]);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=1798650410">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <style>
+    /* Page-specific bits for tinycli.html only. Colors flow through the
+       same custom properties as the rest of the site, so all four
+       themes work without touching css/style.css. */
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0 24px;
+    }
+    .spec-table th,
+    .spec-table td {
+      text-align: left;
+      vertical-align: top;
+      padding: 6px 12px 6px 0;
+      border-top: 1px dashed var(--border);
+    }
+    .spec-table th {
+      color: var(--heading);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .spec-table tr:first-child th,
+    .spec-table tr:first-child td {
+      border-top: none;
+    }
+    .note {
+      color: var(--muted);
+    }
+    .formula {
+      display: block;
+      margin: 16px 0;
+      padding: 16px 20px;
+      background: var(--code-bg);
+      color: var(--heading);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    [data-theme="retro"] .formula,
+    [data-theme="crystal"] .formula {
+      border: 2px solid var(--heading);
+    }
+    [data-theme="crystal"] .formula {
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav>
+      <div class="nav-links">
+        <a href="/#resume">About me</a>
+        <span class="pipe">|</span>
+        <a href="/#projects">Projects</a>
+      </div>
+      <div class="theme-switcher" role="group" aria-label="Theme">
+        <button type="button" data-theme-choice="light" aria-pressed="true" aria-label="Light theme" title="Light"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button><button type="button" data-theme-choice="dark" aria-pressed="false" aria-label="Dark theme" title="Dark"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button><button type="button" data-theme-choice="retro" aria-pressed="false" aria-label="Retro theme" title="Retro"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h4M8 10v4M15 13h.01M18 11h.01"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg></button><button type="button" data-theme-choice="crystal" aria-pressed="false" aria-label="Crystal theme" title="Crystal"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l5 7-5 13L7 9z"/><path d="M7 9h10"/><path d="M12 9v13"/></svg></button>
+      </div>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <main>
+      <h1>tinycli</h1>
+      <p class="tagline">A dedicated inference engine for one small model, built to run fast on my Mac. I am new to inference internals, so this page is partly a project log and partly my notes on how this stuff works.</p>
+      <div class="featured">
+        <a href="https://github.com/kevinnguy/tinycli" class="featured-link">github.com/kevinnguy/tinycli</a>
+      </div>
+
+      <section id="what">
+        <h2>What tinycli is</h2>
+        <p>tinycli started as a general local inference CLI in Rust. The idea was a small model server plus pluggable tasks, with commit messages first and a grammar checker second. The first version ran on llama.cpp with swappable models, and it was loosely replicating a tool called Locommit that I liked. It worked, and it taught me the shape of the problem, but it was generic in exactly the way most local inference tools are generic.</p>
+        <p>On January 1, 2027 I reset the direction. I had been reading about Inco Splash, an inference engine built around one specific model instead of around a catalog of models. Their argument is that generality costs speed, because a general engine has to handle any model shape, any architecture, and any workload, while a dedicated engine can bake all of that in ahead of time. That clicked for me. tinycli only ever needs to do two small jobs, so why should it pay for flexibility it will never use.</p>
+        <p>The new goal is a very optimized, fast token output engine for one specific model that I choose, running only on Metal on Apple silicon. Speed is the number one priority. Model size and low RAM come next, with a goal of staying under 2 GB of RAM, though that limit can flex if a different choice is measurably faster. Commit messages are still the first task, and the grammar checker is still second.</p>
+      </section>
+
+      <section id="model">
+        <h2>The model</h2>
+        <p>I picked Qwen3.5-0.8B, text only, with the vision encoder stripped out. It is the smallest current model I found that still looks capable for these tasks, and at 4-bit quantization the weights are roughly half a gigabyte. Small weights matter twice here. They use little RAM, and because generating each token reads essentially all of the weights from memory, fewer bytes also means faster output.</p>
+        <p>I also looked at Muse Glimmer, since it is built for running locally, but it only exists at 30 billion parameters and its 4-bit build is around 17 GB. That is a different class of machine than what I want tinycli to be, so it was out.</p>
+        <p>The target machine is my M4 Mac, and I am not building a CPU fallback or a cross platform path. The context window is capped at 4,000 tokens even though the model supports far more, because a git diff does not need more than that and a fixed cap lets the engine preallocate its memory once instead of resizing as it goes.</p>
+      </section>
+
+      <section id="architecture">
+        <h2>Architecture</h2>
+        <p>The model has 24 layers, and they are not all the same kind. Eighteen of them are Gated DeltaNet layers, which keep a fixed size summary state as they read. The other six are gated attention layers, which can look back at earlier tokens directly. The pattern repeats in groups of four, three DeltaNet layers and then one attention layer.</p>
+
+        <table class="spec-table">
+          <tr><th>Model</th><td>Qwen3.5-0.8B, text only</td></tr>
+          <tr><th>Layers</th><td>24 total, 18 Gated DeltaNet and 6 gated attention</td></tr>
+          <tr><th>Hidden size</th><td>1024</td></tr>
+          <tr><th>Feed forward</th><td>3584, SwiGLU</td></tr>
+          <tr><th>Vocabulary</th><td>248,320 tokens, embedding tied to the output head</td></tr>
+          <tr><th>Context cap</th><td>4,000 tokens, preallocated</td></tr>
+          <tr><th>Weights at Q4</th><td>about 0.53 GB</td></tr>
+          <tr><th>Weights at Q8</th><td>about 0.83 GB</td></tr>
+          <tr><th>Weights at BF16</th><td>about 1.56 GB</td></tr>
+          <tr><th>Platform</th><td>Metal only, Apple silicon, M4 target</td></tr>
+          <tr><th>Host language</th><td>Rust</td></tr>
+        </table>
+
+        <p>One detail surprised me. The vocabulary is 248,320 tokens, and the embedding table that maps tokens into the model is about a third of all the parameters. A third of this model is spent on knowing words, many of which a commit message will never use. Pruning that vocabulary down to the tokens these tasks actually emit is a possible later optimization, and it is the kind of trick only a task specific engine can pull.</p>
+
+        <h3 id="quantization-plan">Quantization plan</h3>
+        <p>The plan is mixed precision. The large matrix multiplications in the feed forward and attention layers will use affine 4-bit quantization in groups of 64, which is the same scheme Inco uses natively. The more sensitive parts, like the DeltaNet projections, the norms, and the embedding and output head, stay at 8-bit or BF16. DeltaNet layers are known to be sensitive to quantization, and the output head runs over all 248,320 vocabulary rows for every token, so its quality is basically the output quality.</p>
+        <p>Which precision wins is a measurement question, not a taste question. At this model size the engine might be limited by kernel launch overhead before it is limited by memory bandwidth, in which case 8-bit everywhere could be just as fast as 4-bit with better quality. The packer will take precision per tensor class as a flag, and I will measure the variants on the M4 and keep whatever is actually fastest.</p>
+
+        <h3 id="engine-shape">Engine shape</h3>
+        <ul class="skills">
+          <li><strong>Compile time constants.</strong> Every model dimension is baked into the code. There is no runtime shape dispatch and no generic architecture handling.</li>
+          <li><strong>One fused decode step.</strong> All 24 layers are submitted to the GPU as a single unit per token, instead of the CPU coordinating kernel by kernel.</li>
+          <li><strong>Fused kernels per layer type.</strong> Each DeltaNet block, attention block, and feed forward block gets its own fused kernels, aiming for three or four GPU dispatches per layer.</li>
+          <li><strong>Separate prefill path.</strong> Reading the prompt is a different workload from generating tokens, so it gets different kernels.</li>
+          <li><strong>Prefix caching.</strong> The fixed system prompt for each task is computed once when the server starts and reused for every request.</li>
+          <li><strong>Constrained decoding.</strong> A commit message has a rigid format, so the sampler can enforce that format directly instead of asking nicely in the prompt and validating afterwards.</li>
+          <li><strong>Prompt lookup speculation, later.</strong> Commit messages copy identifiers straight from the diff, and grammar corrections mostly copy the input, so guessing tokens from the prompt itself should hit often. No draft model needed.</li>
+          <li><strong>A packer.</strong> Weights are downloaded once and repacked offline into the exact layout the kernels want, instead of being converted on every load.</li>
+          <li><strong>Persistent server.</strong> The model stays loaded in a small server process, so running a task does not pay the model load cost every time.</li>
+        </ul>
+      </section>
+
+      <section id="learning">
+        <h2>What I am learning</h2>
+        <p>I came into this knowing very little about inference internals, so here is the high level version of everything above, in the order it made sense to me.</p>
+
+        <h3 id="weights">Weights</h3>
+        <p>The model itself is just a large pile of numbers organized into matrices. Qwen3.5-0.8B has about 800 million of them. Training is how those numbers got their values. Inference is using them. When you download a model you are downloading these numbers, and everything else in this project is machinery for doing math with them quickly.</p>
+
+        <h3 id="forward-pass">The forward pass</h3>
+        <p>Your prompt gets converted into tokens, which are chunks of text represented as numbers. Those numbers flow through all 24 layers of math, and out the other end comes a probability for every possible next token. The engine picks one token, appends it to the text, and runs the whole model again. One full run produces one token, so a 30 token commit message means running the entire model 30 times. That is why speed is measured in tokens per second.</p>
+
+        <h3 id="attention-vs-gdn">Attention vs Gated DeltaNet</h3>
+        <p>Each layer has to mix information between tokens, so the model can tell that the word fix refers to the bug mentioned earlier in the diff. Attention does this by letting each token look back at all the previous tokens. It is powerful, but the data it needs for that lookback grows with every token. That stored lookback data is the KV cache, and on long contexts it can use more memory than the model itself.</p>
+        <p>Gated DeltaNet takes a different approach. Instead of looking back, it keeps a fixed size summary state, like a notebook it updates as it reads. Each new token writes a small correction into the notebook, and a gate controls how quickly old notes fade. The notebook is the same size whether the text is a sentence or a book, which is great for memory, but a summary is lossy in a way that looking back at the original text is not. Qwen3.5 mixes both approaches, mostly notebooks with a few lookback layers, which seems like a reasonable trade at this size.</p>
+
+        <h3 id="kernels">Kernels and kernel shapes</h3>
+        <p>A kernel is a small program that runs on the GPU. The GPU has thousands of tiny cores, and a kernel is the instruction sheet they all execute in parallel on different slices of the data. The main kernel in inference is matrix multiplication, multiplying the input numbers by a weight matrix.</p>
+        <p>The shape of a kernel is the dimensions it is built for. A matrix multiplication kernel is tuned like a seating chart, deciding how many cores work on which block of the matrix and how much data fits in fast on-chip memory. A chart designed for a wide matrix wastes seats on a narrow one. General engines use one adjustable chart for every model. A dedicated engine builds the exact chart for one model and bakes it in at compile time. Fusing kernels means combining several steps into one GPU program so the data does not make round trips to memory between steps.</p>
+
+        <h3 id="quantization">Quantization</h3>
+        <p>Quantization means storing the weights with fewer bits. BF16 uses 16 bits per weight and 4-bit quantization uses about 4.5, so the model gets much smaller. Smaller is not just about disk and RAM. Since generating each token reads essentially all the weights from memory once, fewer bytes to read also means faster generation, at least until some other overhead becomes the bottleneck. The cost is rounding error. The numbers get slightly wrong, so output quality drops a little. The group of 64 part means weights are stored in groups of 64 that share a scale and offset used to reconstruct approximate values.</p>
+
+        <h3 id="prefill-decode">Prefill vs decode</h3>
+        <p>There are two different workloads hiding inside one request. Prefill reads your prompt, hundreds of tokens at once, with big parallel matrix multiplications. It is limited by compute. Decode generates one token at a time with small matrix multiplications, re-reading all the weights for each single token. It is limited by memory. They want different kernels, which is why dedicated engines build separate ones instead of using a single path for both.</p>
+
+        <h3 id="speculative">Draft models and speculative decoding</h3>
+        <p>Speculative decoding is a guessing trick. A small fast draft model guesses the next several tokens, then the big model checks all of those guesses in a single pass. Guesses that match what the big model would have said are kept for free, and generation jumps ahead. It only works well if the guesser thinks like the big model, which is why Inco trains a separate draft model for each model they support. For tinycli I am hoping to skip the draft model entirely, because commit messages and grammar corrections copy so much text from the input that guessing from the prompt itself might be enough.</p>
+
+        <h3 id="bandwidth">Memory bandwidth is the speed limit</h3>
+        <p>The single most useful number for reasoning about local inference speed is memory bandwidth, meaning how fast bytes can move from RAM to the GPU cores. Decode reads roughly all the weights for every token, so there is a hard ceiling on speed.</p>
+        <span class="formula">tokens per second &lt;= memory bandwidth / weight bytes</span>
+        <p>This is why quantization and model size are speed decisions, not just storage decisions. It is also why a small model on a fast chip can feel instant while a large model on the same chip crawls. Everything in the tinycli design, from the tiny model to the fused kernels to the fixed context cap, is really about staying close to that ceiling instead of wasting time on overhead.</p>
+      </section>
+
+      <section id="status">
+        <h2>Build order and status</h2>
+        <p>The plan lives in ENGINE.md in the repo. The build order is deliberate, starting with the riskiest piece.</p>
+        <ul class="skills">
+          <li><strong>Done.</strong> The plan, the engine scaffold with model dimensions as compile time constants, and a CPU reference implementation of one Gated DeltaNet layer in Rust. That reference is the correctness anchor the Metal kernel will be checked against, and it has 7 passing tests, including proof that processing a sequence at once matches stepping token by token.</li>
+          <li><strong>Next.</strong> Download the real checkpoint and validate the reference against llama.cpp outputs, then build the packer that converts weights into our layout.</li>
+          <li><strong>Then.</strong> The full forward pass, the tokenizer, and the commit task end to end through the existing server and CLI.</li>
+          <li><strong>Then.</strong> The speed pass. Fusing dispatches, tuning tile sizes for the M4, measuring quantization variants, and adding prefix caching.</li>
+          <li><strong>Later.</strong> The grammar checker, vocabulary pruning, and prompt lookup speculation.</li>
+        </ul>
+        <p class="note">Honest status as of January 1, 2027. The plan, scaffold, and DeltaNet reference are pushed to the tinycli repo as commit ab206e4c. The reference has not been verified against real checkpoint weights yet, and no Metal code has compiled, because that can only happen on my Mac. Synthetic tests cannot catch a transposed weight layout, so the checkpoint validation is the load bearing check and it is still owed.</p>
+        <p>The code is at <a href="https://github.com/kevinnguy/tinycli">github.com/kevinnguy/tinycli</a> if you want to follow along.</p>
+      </section>
+    </main>
+
+    <aside class="sidebar">
+      <p class="toc-heading">Table of contents</p>
+      <ul class="toc">
+        <li class="toc-top"><a href="#what">What tinycli is</a></li>
+        <li class="toc-top"><a href="#model">The model</a></li>
+        <li class="toc-top"><a href="#architecture">Architecture</a></li>
+        <li class="toc-sub"><a href="#quantization-plan">Quantization plan</a></li>
+        <li class="toc-sub"><a href="#engine-shape">Engine shape</a></li>
+        <li class="toc-top"><a href="#learning">What I am learning</a></li>
+        <li class="toc-sub"><a href="#weights">Weights</a></li>
+        <li class="toc-sub"><a href="#forward-pass">The forward pass</a></li>
+        <li class="toc-sub"><a href="#attention-vs-gdn">Attention vs DeltaNet</a></li>
+        <li class="toc-sub"><a href="#kernels">Kernels</a></li>
+        <li class="toc-sub"><a href="#quantization">Quantization</a></li>
+        <li class="toc-sub"><a href="#prefill-decode">Prefill vs decode</a></li>
+        <li class="toc-sub"><a href="#speculative">Speculative decoding</a></li>
+        <li class="toc-sub"><a href="#bandwidth">Memory bandwidth</a></li>
+        <li class="toc-top"><a href="#status">Build order and status</a></li>
+      </ul>
+    </aside>
+  </div>
+
+  <footer>
+    <p><a href="https://github.com/kevinnguy">github.com/kevinnguy</a> <span class="pipe">|</span> <span class="built">Built with HTML, CSS, and vanilla JS. Hosted on GitHub Pages.</span></p>
+  </footer>
+
+  <script>
+    (function () {
+      var colors = { light: "#fafafa", dark: "#111417", retro: "#5c94fc", crystal: "#000088" };
+      var buttons = document.querySelectorAll("[data-theme-choice]");
+      function apply(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        document.querySelector('meta[name="theme-color"]').setAttribute("content", colors[theme]);
+        buttons.forEach(function (b) {
+          b.setAttribute("aria-pressed", String(b.getAttribute("data-theme-choice") === theme));
+        });
+      }
+      apply(document.documentElement.getAttribute("data-theme") || "light");
+      buttons.forEach(function (b) {
+        b.addEventListener("click", function () {
+          var theme = b.getAttribute("data-theme-choice");
+          apply(theme);
+          try { localStorage.setItem("theme", theme); } catch (e) {}
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
